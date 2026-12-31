@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f5c4c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>MY LIFE MANAGER PRO</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f5c4c;
+      --primary-light: #e6f4f0;
+      --bg: #f1f4f6;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #dce3e8;
+      --card-height: 66px;
+      --card-font: 17px;
+      --card-cols: 3;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    }
+
+    /* 상단 축소 배너 */
+    .top-banner {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .env-badge {
+      font-size: 11px;
+      background: rgba(255,255,255,0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* 로컬 파일 경고 배너 (content:// 열림 시 자동 표시) */
+    .local-alert {
+      display: none;
+      background: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 10px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .sub-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .weather-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-solid {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 상단 시간대별 하루 탭 */
+    .time-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .time-tab {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .time-tab.active {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .slot-memo-box {
+      margin-top: 9px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 앱 연결 센터 */
+    .center-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .center-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: none;
+      background: #eef2f5;
+      color: #1f2937;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .size-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .size-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    /* 고정 크기 앱 카드 그리드 */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--card-cols), minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .app-card {
+      position: relative;
+      height: var(--card-height);
+      width: 100%;
+      padding: 0 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: var(--card-font);
+      line-height: 1.18;
+      letter-spacing: -0.4px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .app-card:active {
+      transform: scale(0.97);
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .app-card-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    body.size-xs { --card-height: 46px; --card-font: 13px; }
+    body.size-sm { --card-height: 56px; --card-font: 15px; }
+    body.size-md { --card-height: 66px; --card-font: 17px; }
+    body.size-lg { --card-height: 78px; --card-font: 20px; }
+
+    .edit-badge {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 10px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 5px;
+      border-radius: 6px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-right: auto;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="size-md">
+
+  <div class="top-banner">
+    <span id="topBannerText">2026년 12월 31일 목요일 · 오전 시간입니다.</span>
+    <span class="env-badge" id="envBadge">WEB</span>
+  </div>
+
+  <div class="local-alert" id="localAlert">
+    현재 휴대폰 내부 파일 경로(<b>content://</b>)로 열려 있습니다. 안드로이드 보안 정책상 이 상태에서는 탭 전환과 저장이 제한되므로, 함께 포함된 <b>index.html / manifest.json / sw.js</b>를 <b>Netlify 또는 Cloudflare Pages</b>에 올려 <b>https://</b> 주소로 열어 주세요.
+  </div>
+
+  <div class="container">
+    <!-- 시간대별 하루 -->
+    <section class="section-card">
+      <div class="sub-label">시간대별 하루</div>
+      <div class="weather-row">
+        <div class="weather-title" id="weatherText">오늘 날씨 현재 2.9도</div>
+        <div class="quick-actions">
+          <a class="btn-solid" href="https://search.naver.com/search.naver?query=오늘+날씨" target="_blank" rel="noopener">날씨검색</a>
+          <a class="btn-solid" href="https://www.google.com/search?q=계산기" target="_blank" rel="noopener">계산기</a>
+        </div>
+      </div>
+
+      <div class="time-tabs" id="dayTabs">
+        <button type="button" class="time-tab" data-slot="아침" onclick="selectDayTab('아침', this)">아침</button>
+        <button type="button" class="time-tab active" data-slot="오전" onclick="selectDayTab('오전', this)">오전 · 지금</button>
+        <button type="button" class="time-tab" data-slot="오후" onclick="selectDayTab('오후', this)">오후</button>
+        <button type="button" class="time-tab" data-slot="저녁" onclick="selectDayTab('저녁', this)">저녁</button>
+      </div>
+
+      <div class="slot-memo-box">
+        <span id="slotSummaryText">오전 일정·자주 쓰는 앱이 아래 연결 센터에 표시됩니다.</span>
+        <button type="button" class="btn-outline" onclick="syncFilterWithDayTab()">필터 연동</button>
+      </div>
+    </section>
+
+    <!-- 앱 연결 센터 -->
+    <section class="section-card">
+      <div class="center-header">
+        <h2 class="center-title">앱 연결 센터</h2>
+        <div class="header-btns">
+          <button type="button" class="btn-outline" onclick="exportBackup()">백업</button>
+          <button type="button" class="btn-outline" onclick="openModal(null)">+ 추가</button>
+          <button type="button" class="btn-outline" id="editModeBtn" onclick="toggleEditMode()">주소 편집</button>
+        </div>
+      </div>
+
+      <!-- 시간대 필터 -->
+      <div class="filter-row" id="filterRow">
+        <button type="button" class="chip active" data-filter="전체" onclick="setFilter('전체', this)">전체</button>
+        <button type="button" class="chip" data-filter="아침" onclick="setFilter('아침', this)">아침</button>
+        <button type="button" class="chip" data-filter="오전" onclick="setFilter('오전', this)">오전</button>
+        <button type="button" class="chip" data-filter="오후" onclick="setFilter('오후', this)">오후</button>
+        <button type="button" class="chip" data-filter="저녁" onclick="setFilter('저녁', this)">저녁</button>
+        <button type="button" class="chip" data-filter="항상" onclick="setFilter('항상', this)">항상</button>
+      </div>
+
+      <!-- 카드 크기 선택 -->
+      <div class="size-row" id="sizeRow">
+        <span class="size-label">카드 크기</span>
+        <button type="button" class="chip" data-size="size-xs" onclick="setCardSize('size-xs', this)">아주 작게</button>
+        <button type="button" class="chip" data-size="size-sm" onclick="setCardSize('size-sm', this)">작게</button>
+        <button type="button" class="chip active" data-size="size-md" onclick="setCardSize('size-md', this)">보통</button>
+        <button type="button" class="chip" data-size="size-lg" onclick="setCardSize('size-lg', this)">크게</button>
+      </div>
+
+      <!-- 고정 크기 카드 목록 -->
+      <div class="app-grid" id="appGrid"></div>
+    </section>
+  </div>
+
+  <!-- 앱 추가/수정 모달 -->
+  <div class="modal-backdrop" id="appModal">
+    <div class="modal">
+      <h3 id="modalTitle">앱 링크 수정</h3>
+      <div class="form-group">
+        <label>표시 이름</label>
+        <input type="text" id="inputName" placeholder="예: 주방관리 PRO" />
+      </div>
+      <div class="form-group">
+        <label>이동 주소 (URL 또는 전화/문자)</label>
+        <input type="text" id="inputUrl" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>시간대 분류</label>
+        <select id="inputSlot">
+          <option value="항상">항상</option>
+          <option value="아침">아침</option>
+          <option value="오전">오전</option>
+          <option value="오후">오후</option>
+          <option value="저녁">저녁</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" id="deleteAppBtn" style="display:none;" onclick="deleteApp()">삭제</button>
+        <button type="button" class="btn-outline" onclick="closeModal()">취소</button>
+        <button type="button" class="btn-solid" onclick="saveApp()">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const safeStorage = (function () {
+      const mem = {};
+      return {
+        get(k) {
+          try { return window.localStorage.getItem(k); }
+          catch (e) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+        },
+        set(k, v) {
+          mem[k] = v;
+          try { window.localStorage.setItem(k, v); } catch (e) {}
+        }
+      };
+    })();
+
+    const STORAGE_KEY = "my_life_manager_apps_v3";
+    const SIZE_KEY = "my_life_manager_size_v3";
+
+    const DEFAULT_APPS = [
+      { id: 1, name: "전화", url: "tel:", slot: "항상" },
+      { id: 2, name: "메시지", url: "sms:", slot: "항상" },
+      { id: 3, name: "연락처", url: "https://contacts.google.com", slot: "항상" },
+      { id: 4, name: "카메라", url: "https://photos.google.com", slot: "항상" },
+      { id: 5, name: "갤러리", url: "https://photos.google.com", slot: "항상" },
+      { id: 6, name: "동영상", url: "https://www.youtube.com", slot: "저녁" },
+      { id: 7, name: "음악", url: "https://music.youtube.com", slot: "오후" },
+      { id: 8, name: "내파일", url: "https://drive.google.com", slot: "오전" },
+      { id: 9, name: "시계", url: "https://vclock.kr", slot: "아침" },
+      { id: 10, name: "계산기", url: "https://www.google.com/search?q=계산기", slot: "오전" },
+      { id: 11, name: "지도", url: "https://map.naver.com", slot: "오후" },
+      { id: 12, name: "캘린더", url: "https://calendar.google.com", slot: "아침" },
+      { id: 13, name: "날씨", url: "https://weather.naver.com", slot: "아침" },
+      { id: 14, name: "네이버", url: "https://www.naver.com", slot: "항상" },
+      { id: 15, name: "유튜브", url: "https://www.youtube.com", slot: "저녁" },
+      { id: 16, name: "Pinterest", url: "https://www.pinterest.co.kr", slot: "오후" },
+      { id: 17, name: "Claude", url: "https://claude.ai", slot: "오전" },
+      { id: 18, name: "Gemini", url: "https://gemini.google.com", slot: "항상" },
+      { id: 19, name: "ChatGPT", url: "https://chatgpt.com", slot: "오전" },
+      { id: 20, name: "네이버 MYBOX", url: "https://mybox.naver.com", slot: "오전" },
+      { id: 21, name: "Snaptube", url: "https://www.snaptube.com", slot: "저녁" },
+      { id: 22, name: "구글 캘린더", url: "https://calendar.google.com", slot: "아침" },
+      { id: 23, name: "구글 드라이브", url: "https://drive.google.com", slot: "오전" },
+      { id: 24, name: "주방관리 PRO", url: "#", slot: "항상" }
+    ];
+
+    const SLOT_GUIDES = {
+      "아침": "아침 루틴: 날씨, 캘린더, 오늘 일정 확인 시간입니다.",
+      "오전": "오전 일정: 주방·업무·파일 및 AI 도구 활용 시간입니다.",
+      "오후": "오후 활동: 지도, 음악, 자료 탐색 및 외출 시간입니다.",
+      "저녁": "저녁 휴식: 유튜브, 동영상 및 하루 정리 시간입니다."
+    };
+
+    let apps = loadApps();
+    let currentDaySlot = "오전";
+    let currentFilter = "전체";
+    let isEditMode = false;
+    let editingId = null;
+
+    function loadApps() {
+      try {
+        const raw = safeStorage.get(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_APPS.map(x => ({ ...x }));
+      } catch (e) {
+        return DEFAULT_APPS.map(x => ({ ...x }));
+      }
+    }
+
+    function saveApps() {
+      safeStorage.set(STORAGE_KEY, JSON.stringify(apps));
+    }
+
+    function checkEnvironment() {
+      const proto = window.location.protocol;
+      const badge = document.getElementById("envBadge");
+      const alertBox = document.getElementById("localAlert");
+      if (proto === "content:" || proto === "file:") {
+        badge.textContent = "로컬파일";
+        alertBox.style.display = "block";
+      } else {
+        badge.textContent = "PWA 앱";
+        alertBox.style.display = "none";
+      }
+    }
+
+    function updateBannerTime() {
+      const now = new Date();
+      const days = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+      const h = now.getHours();
+      let period = "저녁";
+      if (h >= 5 && h < 9) period = "아침";
+      else if (h >= 9 && h < 12) period = "오전";
+      else if (h >= 12 && h < 18) period = "오후";
+
+      document.getElementById("topBannerText").textContent =
+        `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${days[now.getDay()]} · ${period} 시간입니다.`;
+    }
+
+    function selectDayTab(slot, btnEl) {
+      currentDaySlot = slot;
+      document.querySelectorAll("#dayTabs .time-tab").forEach(btn => {
+        btn.classList.toggle("active", btn === btnEl);
+      });
+      document.getElementById("slotSummaryText").textContent = SLOT_GUIDES[slot] || "";
+    }
+
+    function syncFilterWithDayTab() {
+      const targetBtn = document.querySelector(`#filterRow .chip[data-filter="${currentDaySlot}"]`);
+      if (targetBtn) {
+        setFilter(currentDaySlot, targetBtn);
+      }
+    }
+
+    function setFilter(filter, btnEl) {
+      currentFilter = filter;
+      document.querySelectorAll("#filterRow .chip").forEach(c => {
+        c.classList.toggle("active", c === btnEl);
+      });
+      renderGrid();
+    }
+
+    function setCardSize(sizeClass, btnEl) {
+      document.body.className = sizeClass;
+      document.querySelectorAll("#sizeRow .chip").forEach(c => {
+        c.classList.toggle("active", c === btnEl);
+      });
+      safeStorage.set(SIZE_KEY, sizeClass);
+    }
+
+    function toggleEditMode() {
+      isEditMode = !isEditMode;
+      const btn = document.getElementById("editModeBtn");
+      btn.classList.toggle("active", isEditMode);
+      btn.textContent = isEditMode ? "편집 완료" : "주소 편집";
+      renderGrid();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("appGrid");
+      grid.innerHTML = "";
+
+      const list = apps.filter(item => {
+        if (currentFilter === "전체") return true;
+        return item.slot === currentFilter || item.slot === "항상";
+      });
+
+      list.forEach(item => {
+        const a = document.createElement("a");
+        a.className = "app-card";
+        const valid = item.url && item.url !== "#";
+
+        if (!isEditMode && valid) {
+          a.href = item.url;
+          if (/^https?:\/\//i.test(item.url)) {
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+          }
+        } else {
+          a.href = "javascript:void(0)";
+        }
+
+        a.innerHTML = `
+          ${isEditMode ? '<span class="edit-badge">수정</span>' : ""}
+          <span class="app-card-text">${escapeHtml(item.name)}</span>
+        `;
+
+        a.onclick = function (e) {
+          if (isEditMode) {
+            e.preventDefault();
+            openModal(item);
+            return false;
+          }
+          if (!valid) {
+            e.preventDefault();
+            alert("연결할 주소가 아직 설정되지 않았습니다.\n우측 상단 [주소 편집]을 눌러 주소를 입력해 주세요.");
+            return false;
+          }
+        };
+
+        grid.appendChild(a);
+      });
+    }
+
+    function openModal(item) {
+      const modal = document.getElementById("appModal");
+      const delBtn = document.getElementById("deleteAppBtn");
+      if (item) {
+        editingId = item.id;
+        document.getElementById("modalTitle").textContent = "앱 링크 수정";
+        document.getElementById("inputName").value = item.name;
+        document.getElementById("inputUrl").value = item.url;
+        document.getElementById("inputSlot").value = item.slot;
+        delBtn.style.display = "inline-block";
+      } else {
+        editingId = null;
+        document.getElementById("modalTitle").textContent = "새 앱 추가";
+        document.getElementById("inputName").value = "";
+        document.getElementById("inputUrl").value = "https://";
+        document.getElementById("inputSlot").value = "항상";
+        delBtn.style.display = "none";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("appModal").classList.remove("open");
+    }
+
+    function saveApp() {
+      const name = document.getElementById("inputName").value.trim();
+      const url = document.getElementById("inputUrl").value.trim();
+      const slot = document.getElementById("inputSlot").value;
+      if (!name) {
+        alert("표시 이름을 입력해 주세요.");
+        return;
+      }
+      if (editingId !== null) {
+        const target = apps.find(x => x.id === editingId);
+        if (target) {
+          target.name = name;
+          target.url = url || "#";
+          target.slot = slot;
+        }
+      } else {
+        apps.push({ id: Date.now(), name, url: url || "#", slot });
+      }
+      saveApps();
+      renderGrid();
+      closeModal();
+    }
+
+    function deleteApp() {
+      if (editingId === null) return;
+      apps = apps.filter(x => x.id !== editingId);
+      saveApps();
+      renderGrid();
+      closeModal();
+    }
+
+    function exportBackup() {
+      const dataStr = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(apps, null, 2));
+      const dl = document.createElement("a");
+      dl.setAttribute("href", dataStr);
+      dl.setAttribute("download", "mylifemanager_apps_backup.json");
+      document.body.appendChild(dl);
+      dl.click();
+      dl.remove();
+    }
+
+    (function init() {
+      checkEnvironment();
+      updateBannerTime();
+      const savedSize = safeStorage.get(SIZE_KEY);
+      if (savedSize) {
+        const btn = document.querySelector(`#sizeRow .chip[data-size="${savedSize}"]`);
+        if (btn) setCardSize(savedSize, btn);
+      }
+      renderGrid();
+
+      if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

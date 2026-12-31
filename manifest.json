@@ -1,0 +1,9 @@
+{
+  "name": "MY LIFE MANAGER PRO",
+  "short_name": "라이프매니저",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f4f6",
+  "theme_color": "#0f5c4c",
+  "orientation": "portrait"
+}
